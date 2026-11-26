@@ -1,8 +1,11 @@
+import { worshipBackgrounds } from './backgrounds.mjs';
+
 export const presets = {
-  mountain: { name: 'Mountain dusk', image: './mountain-dusk.jpg' },
-  violet: { name: 'Deep violet', gradient: 'radial-gradient(ellipse at 48% 115%, #7452a6, #281a49 60%, #130f24 88%)' },
-  ocean: { name: 'Midnight blue', gradient: 'radial-gradient(ellipse at 50% 110%, #306a7f, #152c4c 55%, #0b1223 85%)' },
-  black: { name: 'Solid black', gradient: '#000' },
+  mountain: { name: 'Mountain dusk', category: 'Nature', image: './mountain-dusk.jpg' },
+  violet: { name: 'Deep violet', category: 'Abstract', gradient: 'radial-gradient(ellipse at 48% 115%, #7452a6, #281a49 60%, #130f24 88%)' },
+  ocean: { name: 'Midnight blue', category: 'Abstract', gradient: 'radial-gradient(ellipse at 50% 110%, #306a7f, #152c4c 55%, #0b1223 85%)' },
+  black: { name: 'Solid black', category: 'Plain', gradient: '#000' },
+  ...Object.fromEntries(worshipBackgrounds.map(background => [background.id, background])),
 };
 
 export const defaultLook = {

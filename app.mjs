@@ -2,7 +2,7 @@ import {
   adjacentCue, defaultLook, fold, mergeSongs, moveEntry, newWorkspace, normalizeSong,
   parseLibrary, parseSetlist, presets, setlistBundle, songFor, uid,
 } from './core.mjs';
-import { bus, draftKey, forgetMedia, liveKey, publishLive, read, readLocal, themeKey, write } from './store.mjs';
+import { bus, draftKey, forgetMedia, liveKey, mediaUrl, publishLive, read, readLocal, themeKey, write } from './store.mjs';
 import { disposeStage, drawStage, plainLyrics } from './stage.mjs';
 import { button, dataId, escape as e, fileInput, icon, iconButton, inputSearch, key, plural } from './ui.mjs';
 
@@ -25,7 +25,7 @@ if (isProjector) initProjector();
 else void initOperator();
 
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js').catch(() => {
+  navigator.serviceWorker.register('./sw.js', { type: 'module' }).catch(() => {
     const status = $('#offline-status');
     if (status) status.textContent = 'Offline cache unavailable';
   });
@@ -125,6 +125,8 @@ async function initOperator() {
   let sharedLibraryTask;
   let appearancePanel = 'lyrics';
   let uploadSlot = 'background';
+  let backgroundCategory = '';
+  let backgroundSearch = '';
 
   try {
     state = await read('workspace', 'current');
@@ -627,6 +629,49 @@ async function initOperator() {
 
   const lookSlot = () => appearancePanel === 'blank' ? 'blankBackground' : 'background';
 
+  function backgroundLibrary() {
+    return Object.entries(presets).map(([id, preset]) => ({ ...preset, id }))
+      .concat(state.media.map(image => ({ ...image, category: 'My uploads' })));
+  }
+
+  function renderBackgroundGallery() {
+    const gallery = $('#background-gallery');
+    if (!gallery) return;
+    const query = fold(backgroundSearch);
+    const entries = backgroundLibrary().filter(item =>
+      (!backgroundCategory || item.category === backgroundCategory) &&
+      fold([item.name, item.category, ...(item.tags ?? [])].join(' ')).includes(query));
+    gallery.innerHTML = entries.map(item => {
+      const thumbnail = item.thumbnail ?? (item.type === 'gif' ? null : item.image);
+      const visual = thumbnail ? '<img src="' + e(thumbnail) + '" alt="" loading="lazy">' :
+        item.gradient ? '<span style="background:' + e(item.gradient) + '"></span>' :
+        '<img alt="" loading="lazy" data-media-preview="' + e(item.id) + '">';
+      return '<button type="button" class="background-card" data-action="choose-background" ' + dataId(item.id) +
+        ' aria-pressed="' + (state.look[lookSlot()] === item.id) + '">' +
+        '<span class="background-thumbnail">' + visual + '</span><strong>' + e(item.name) +
+        '</strong><small>' + e(item.category) + (item.type === 'gif' ? ' · Animated' : '') + '</small></button>';
+    }).join('') || '<p class="empty">No backgrounds match this filter.</p>';
+    gallery.querySelectorAll('[data-media-preview]').forEach(async image => {
+      const item = entries.find(entry => entry.id === image.dataset.mediaPreview);
+      try {
+        const url = item.image ?? await mediaUrl(item.id);
+        if (image.isConnected && url) image.src = url;
+      } catch { /* The selected stage still provides a solid fallback. */ }
+    });
+  }
+
+  function backgroundPicker() {
+    const categories = [...new Set(backgroundLibrary().map(item => item.category))];
+    if (!categories.includes(backgroundCategory)) backgroundCategory = '';
+    return '<section class="background-library" aria-label="Background library"><h3>Background library</h3>' +
+      '<p>Select a preview to apply it live.</p><div class="form-grid">' +
+      '<label class="field">Category<select id="background-category"><option value="">All categories</option>' +
+      categories.map(category => '<option' + (category === backgroundCategory ? ' selected' : '') + '>' + e(category) + '</option>').join('') +
+      '</select></label><label class="field">Search backgrounds<input type="search" id="background-search" value="' +
+      e(backgroundSearch) + '" placeholder="Name or tag"></label></div>' +
+      '<div class="background-gallery" id="background-gallery"></div></section>';
+  }
+
   function appearance(panel = appearancePanel) {
     appearancePanel = panel;
     const blankPanel = panel === 'blank';
@@ -644,11 +689,12 @@ async function initOperator() {
     const tabs = '<div class="button-group appearance-tabs" role="group" aria-label="Appearance view">' +
       button('look-lyrics', 'Lyrics', 'layers', '', 'aria-pressed="' + !blankPanel + '"') +
       button('look-blank', 'Blank screen', 'blank', '', 'aria-pressed="' + blankPanel + '"') + '</div>';
-    showDialog('Appearance', tabs + '<div class="stage look-preview" id="look-preview"></div><div class="form-grid">' + settings + '</div>' +
+    showDialog('Appearance', tabs + '<div class="stage look-preview" id="look-preview"></div>' + backgroundPicker() + '<div class="form-grid">' + settings + '</div>' +
       '<div class="button-group">' + button('upload-image', 'Upload image or GIF', 'image') +
       button('delete-image', 'Remove upload', 'trash', 'danger', 'id="delete-image"') + '</div>',
       button('reset-look', 'Reset appearance', '', 'ghost left') + button('close', 'Done', 'check', 'primary'));
     refreshLookPreview();
+    renderBackgroundGallery();
   }
 
   function refreshLookPreview() {
@@ -658,6 +704,11 @@ async function initOperator() {
     const colorField = $('#blank-color-field');
     if (colorField) colorField.hidden = state.look.blankBackground !== 'solid';
     $('#delete-image').disabled = !state.media.some(image => image.id === state.look[lookSlot()]);
+    dialog.querySelectorAll('.background-card').forEach(card => {
+      card.setAttribute('aria-pressed', String(card.dataset.id === state.look[lookSlot()]));
+    });
+    const select = $('[data-look="' + lookSlot() + '"]', dialog);
+    if (select) select.value = state.look[lookSlot()];
   }
 
   function applyLook() {
@@ -823,6 +874,12 @@ async function initOperator() {
         uploadSlot = lookSlot();
         $('#image-file').click();
         break;
+      case 'choose-background':
+        if (backgroundLibrary().some(item => item.id === id)) {
+          state.look[lookSlot()] = id;
+          applyLook();
+        }
+        break;
       case 'delete-image': {
         const id = state.look[lookSlot()];
         state.media = state.media.filter(image => image.id !== id);
@@ -848,6 +905,11 @@ async function initOperator() {
   });
 
   document.addEventListener('input', ({ target }) => {
+    if (target.id === 'background-category' || target.id === 'background-search') {
+      if (target.id === 'background-category') backgroundCategory = target.value;
+      else backgroundSearch = target.value;
+      renderBackgroundGallery();
+    }
     if (target.id === 'search-library') renderLibrary($('#library-list'), target.value, false);
     if (target.id === 'picker-search') renderLibrary($('#picker-list'), target.value, true);
     if (target.id === 'draft-title' || target.id === 'draft-author') {

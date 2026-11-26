@@ -10,7 +10,7 @@ Use the same browser profile and address each time to reopen your saved workspac
 
 Use the Windows launcher to serve the app from the laptop. **http://127.0.0.1:4173/** is a local address and works with Wi-Fi off, even on the first launch. Install Node.js ahead of time on any laptop that needs it. Keep the launcher open while presenting.
 
-The offline Windows package includes the supplied **songs.js** in **dist**, so the songs load automatically the first time you use the local address. If you use the regular Windows package, place **songs.js** in **dist**, alongside **index.html**, before launching. **Song library → Import songs** can also add files from the laptop.
+This repository serves the files in its root folder. The supplied **songs.js** sits alongside **index.html**, so the songs load automatically the first time you use the local address. **Song library → Import songs** can also add files from the laptop.
 
 To bring a setlist from the hosted version to the offline laptop, export it from **Setlists** on the hosted site and import the file under **Setlists → Import setlist** at the local address.
 
@@ -21,7 +21,7 @@ To bring a setlist from the hosted version to the offline laptop, export it from
 3. On Windows, press **Win+P → Extend** with your projector connected. Click **Open projector**, move its window onto the projector, then press **F** in that window for fullscreen. Return focus to the operator view.
 4. Choose a song or click any **Song pages** card to jump directly to that page. **Up next** shows the next page or the first page of the next setlist song. **Blank screen** or **B** hides the output until you restore it. You can cue another page while blanked.
 5. Use **Edit lyrics** to label or edit pages. Insert a line containing only three hyphens to split the current page, or click **Add page**. Drafts autosave and **Save lyrics** applies them to the song and projector.
-6. Open the gear menu for built-in backdrops, an uploaded image or GIF, dimming, typeface, scale, weight, alignment and color. The same appearance applies to the operator previews and projector. Uploads are saved on the device and the browser plays animated files directly.
+6. Open the gear menu for the background library, category and name/tag filters, an uploaded image or GIF, dimming, typeface, scale, weight, alignment and color. Click a thumbnail to apply it live without changing the current lyrics. The same appearance applies to the operator previews and projector. Uploads are saved on the device and the browser plays animated files directly.
 7. In the gear menu, choose **Blank screen** to set a solid color, match the lyrics background, or use a separate image or GIF. Press **B** in the operator window to show this screen with lyrics hidden.
 8. Use the sun or moon button in the top bar to switch between Day and Night mode. The browser remembers your choice for the operator interface.
 
@@ -50,7 +50,7 @@ Space activates a focused button through the browser’s normal keyboard control
 
 ## Deploy on GitHub Pages
 
-1. Create a new public repository for the app. Upload the **contents of dist**, including **.nojekyll**, to its root on the main branch. Keep any song exports and personal backgrounds on your device.
+1. Publish the files in this repository's root, including **.nojekyll**, **backgrounds.mjs**, and the **assets** folder. Keep any personal song exports and private uploads on your device.
 2. Open **Settings → Pages**. Select **Deploy from a branch**, then **main → / (root)** and save.
 3. Visit the HTTPS address GitHub Pages gives you. Your localhost workspace and hosted workspace each have their own browser storage.
 
@@ -70,6 +70,16 @@ The original repository was reviewed for the shape of its song data and presente
 
 The bundled Mountain dusk background was generated with ImageGen using a wide photographic composition of alpine silhouettes and a dim violet twilight sky, with the center kept quiet for projected white lyrics.
 
+### Bundled worship backgrounds
+
+The **Advent Recollection · event poster** is the original JPEG attached to the referenced conversation. It uses contain sizing so dates, text and logos are not cropped. Choose it in **Appearance → Blank screen** to display the full poster with lyrics hidden.
+
+The previously discussed generated worship animations and the separate Advent title/blank PNGs were not recoverable. They are not advertised as available in the picker. See [BACKGROUND_ASSETS.md](./BACKGROUND_ASSETS.md) for the exact missing files.
+
+To add recovered assets, place optimized media under **assets/backgrounds/{category}/** and add an entry to **backgrounds.mjs** with a unique `id`, `name`, `category`, `type`, app-relative `image` path, and `tags`. For GIFs, include a small static `thumbnail`. Use `fit: 'contain'` for title cards or posters that must remain fully visible; other backgrounds fill the screen. The library is shared by the picker, projector and offline cache. Bump the version in **sw.js** when changing bundled files. Use paths beginning with `./`, so the app also works under `/lingkod-presenterv2/` on GitHub Pages.
+
+Check file signatures and decoded frame counts before labeling a recovered file as animated. A single-frame PNG sheet needs its known frame grid and ordering assembled into an actual looping GIF; renaming the extension does not animate it. Keep the static title and blank-screen artwork as separate stills. No sprite sheets were recovered in this update, so no original animation conversion could be verified.
+
 ## Verify
 
-Run **node --test tests.mjs** to check navigation, page splitting, imports and setlist round-tripping. To test your own legacy file as well, set **LINGKOD_TEST_LIBRARY** to its full path before running the same command.
+Run **node --test tests.mjs backgrounds.test.mjs** to check navigation, page splitting, imports, setlist round-tripping, bundled media paths and the Windows server. To test your own legacy file as well, set **LINGKOD_TEST_LIBRARY** to its full path before running the same command.

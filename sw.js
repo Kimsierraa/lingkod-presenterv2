@@ -1,8 +1,11 @@
-const version = 'lingkod-v2-20261113-5';
+import { worshipBackgrounds } from './backgrounds.mjs';
+
+const version = 'lingkod-v2-20261126-backgrounds-1';
 const cacheName = version + ':' + self.registration.scope;
 const shell = [
   './index.html', './style.css', './app.mjs', './core.mjs', './stage.mjs', './store.mjs', './ui.mjs',
-  './mountain-dusk.jpg', './icon.svg',
+  './mountain-dusk.jpg', './icon.svg', './backgrounds.mjs',
+  ...worshipBackgrounds.flatMap(item => [item.image, item.thumbnail].filter(Boolean)),
 ].map(path => new URL(path, self.registration.scope).href);
 
 self.addEventListener('install', event => {

@@ -10,6 +10,7 @@ function getStage(host) {
     image.className = 'stage-image';
     image.alt = '';
     image.hidden = true;
+    image.addEventListener('error', () => { image.hidden = true; });
     const veil = document.createElement('div');
     veil.className = 'stage-veil';
     const lyrics = document.createElement('div');
@@ -82,9 +83,10 @@ async function backgroundFor(host, stage, id, fill) {
   }
   const preset = Object.hasOwn(presets, id) ? presets[id] : null;
   host.style.background = preset?.gradient ?? '#141226';
+  stage.image.style.objectFit = preset?.fit ?? 'cover';
   stage.image.hidden = true;
   try {
-    const url = preset?.image ?? (preset ? '' : await mediaUrl(id));
+    const url = preset?.image ? new URL(preset.image, import.meta.url).href : (preset ? '' : await mediaUrl(id));
     if (stage.background !== id) return;
     if (url) {
       stage.image.src = url;

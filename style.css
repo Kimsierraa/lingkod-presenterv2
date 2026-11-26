@@ -148,6 +148,18 @@ h3 { font-size: 14px; font-weight: 660; }
 .preview-card .stage { margin: 0 10px; border-radius: 8px; height: clamp(170px, 18vw, 290px); }
 .stage-image, .stage-veil { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
 .stage-image { object-fit: cover; }
+.background-library { margin-block: 16px; }
+.background-library h3 { margin-bottom: 5px; }
+.background-library p { color: var(--muted); font-size: 12px; }
+.background-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 9px; max-height: 255px; overflow-y: auto; padding: 3px; }
+.background-card { min-width: 0; padding: 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--raised); color: var(--text); text-align: left; cursor: pointer; }
+.background-card[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-wash); }
+.background-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.background-thumbnail { display: block; aspect-ratio: 16 / 9; background: #141226; border-radius: 4px; overflow: hidden; }
+.background-thumbnail > * { display: block; width: 100%; height: 100%; object-fit: contain; }
+.background-card strong, .background-card small { display: block; margin-top: 5px; overflow-wrap: anywhere; }
+.background-card strong { font-size: 12px; }
+.background-card small { color: var(--muted); font-size: 10px; }
 .stage-veil { background: #000; pointer-events: none; }
 .stage-lyrics { width: 88%; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.24; text-shadow: 0 2px 9px #000b; }
 .stage-lyrics.measure-lines { width: max-content; white-space: pre; }

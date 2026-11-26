@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import {
   adjacentCue, mergeSongs, moveEntry, newWorkspace, normalizeSong, parseLibrary, parseSetlist, setlistBundle,
-} from './dist/core.mjs';
+} from './core.mjs';
 
 test('supports JSON and legacy data-only libraries with formatting tags and page breaks', () => {
   const json = JSON.stringify({ songs: [{ title: 'Warm up', pages: [{ label: 'Verse', lyrics: 'One line\n---\n[F1]Another line[/F1]' }] }] });
