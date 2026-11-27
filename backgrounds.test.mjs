@@ -7,11 +7,12 @@ import { worshipBackgrounds } from './backgrounds.mjs';
 import { presets } from './core.mjs';
 
 test('bundled backgrounds exist and resolve beneath the GitHub Pages project path', async () => {
+  assert.equal(worshipBackgrounds.filter(item => item.type === 'gif').length, 9);
   assert.equal(new Set(worshipBackgrounds.map(item => item.id)).size, worshipBackgrounds.length);
   for (const item of worshipBackgrounds) {
     assert.ok(item.name && item.category && item.tags.length);
     assert.equal(presets[item.id].image, item.image);
-    assert.ok(item.image.startsWith('./assets/backgrounds/'));
+    assert.ok(item.image.startsWith('./') && !item.image.includes('..'));
     const file = await readFile(new URL(item.image, import.meta.url));
     assert.ok(file.length > 0);
     assert.equal(new URL(item.image, 'https://example.github.io/lingkod-presenterv2/').pathname,
@@ -23,6 +24,7 @@ test('bundled backgrounds exist and resolve beneath the GitHub Pages project pat
     }
   }
   assert.equal(presets['advent-event-poster'].fit, 'contain');
+  assert.equal(presets['advent-blank-screen'].type, 'image');
 });
 
 test('Windows server serves the repository root and nested media with correct MIME types', async t => {
@@ -48,7 +50,14 @@ test('Windows server serves the repository root and nested media with correct MI
   assert.equal(poster.status, 200);
   assert.equal(poster.headers.get('content-type'), 'image/jpeg');
   assert.equal(Number(poster.headers.get('content-length')), 83241);
-  const head = await fetch(origin + '/assets/backgrounds/advent/advent-event-poster.jpg', { method: 'HEAD' });
+  for (const path of new Set(worshipBackgrounds.flatMap(item => [item.image, item.thumbnail].filter(Boolean)))) {
+    const media = await fetch(origin + path.slice(1));
+    assert.equal(media.status, 200, path);
+    const expectedType = path.endsWith('.gif') ? 'image/gif' : path.endsWith('.png') ? 'image/png' : 'image/jpeg';
+    assert.equal(media.headers.get('content-type'), expectedType, path);
+    assert.ok((await media.arrayBuffer()).byteLength > 0);
+  }
+  const head = await fetch(origin + worshipBackgrounds[0].image.slice(1), { method: 'HEAD' });
   assert.equal(head.status, 200);
   assert.equal((await head.arrayBuffer()).byteLength, 0);
   assert.equal((await fetch(origin + '/assets/%2e%2e%5c%2e%2e%5cREADME.md')).status, 404);

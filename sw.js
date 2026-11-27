@@ -1,16 +1,17 @@
 import { worshipBackgrounds } from './backgrounds.mjs';
 
-const version = 'lingkod-v2-20261126-backgrounds-1';
+const version = 'lingkod-v2-20261127-backgrounds-3';
 const cacheName = version + ':' + self.registration.scope;
 const shell = [
   './index.html', './style.css', './app.mjs', './core.mjs', './stage.mjs', './store.mjs', './ui.mjs',
   './mountain-dusk.jpg', './icon.svg', './backgrounds.mjs',
   ...worshipBackgrounds.flatMap(item => [item.image, item.thumbnail].filter(Boolean)),
 ].map(path => new URL(path, self.registration.scope).href);
+const shellUrls = [...new Set(shell)];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(cacheName)
-    .then(cache => cache.addAll(shell.map(url => new Request(url, { cache: 'reload' }))))
+    .then(cache => cache.addAll(shellUrls.map(url => new Request(url, { cache: 'reload' }))))
     .then(() => self.skipWaiting()));
 });
 

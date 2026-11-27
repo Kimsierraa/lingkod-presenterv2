@@ -74,11 +74,13 @@ The bundled Mountain dusk background was generated with ImageGen using a wide ph
 
 The **Advent Recollection · event poster** is the original JPEG attached to the referenced conversation. It uses contain sizing so dates, text and logos are not cropped. Choose it in **Appearance → Blank screen** to display the full poster with lyrics hidden.
 
-The previously discussed generated worship animations and the separate Advent title/blank PNGs were not recoverable. They are not advertised as available in the picker. See [BACKGROUND_ASSETS.md](./BACKGROUND_ASSETS.md) for the exact missing files.
+The nine animations supplied in **GIFs.zip** are now bundled and categorized: Advent, Deep Worship, Prayer / Reflection, Peace / Surrender, Praise / Holy Spirit and Symbolic / Special. All are actual nine-frame looping GIFs. Their frames, resolution and timing are preserved, with lossless file-size reductions and small static picker previews.
 
-To add recovered assets, place optimized media under **assets/backgrounds/{category}/** and add an entry to **backgrounds.mjs** with a unique `id`, `name`, `category`, `type`, app-relative `image` path, and `tags`. For GIFs, include a small static `thumbnail`. Use `fit: 'contain'` for title cards or posters that must remain fully visible; other backgrounds fill the screen. The library is shared by the picker, projector and offline cache. Bump the version in **sw.js** when changing bundled files. Use paths beginning with `./`, so the app also works under `/lingkod-presenterv2/` on GitHub Pages.
+**Advent Candles · still** is a static PNG exported from the first Advent GIF frame for use as a blank/idle screen. The original separate generated Advent title/blank PNGs were not included in the supplied archive; this still and the original event poster are available instead. See [BACKGROUND_ASSETS.md](./BACKGROUND_ASSETS.md) for provenance and verification.
 
-Check file signatures and decoded frame counts before labeling a recovered file as animated. A single-frame PNG sheet needs its known frame grid and ordering assembled into an actual looping GIF; renaming the extension does not animate it. Keep the static title and blank-screen artwork as separate stills. No sprite sheets were recovered in this update, so no original animation conversion could be verified.
+The manual-upload package keeps all media alongside **index.html** so GitHub uploads preserve the expected filenames. Categories are maintained in **backgrounds.mjs**. To add more assets, add an entry there with a unique `id`, `name`, `category`, `type`, app-relative `image` path, and `tags`. For GIFs, include a small static `thumbnail`. Use `fit: 'contain'` for title cards or posters that must remain fully visible; other backgrounds fill the screen. The library is shared by the picker, projector and offline cache. Bump the version in **sw.js** when changing bundled files. Use paths beginning with `./`, so the app also works under `/lingkod-presenterv2/` on GitHub Pages.
+
+Check file signatures and decoded frame counts before labeling any future file as animated. A single-frame PNG sheet needs its known frame grid and ordering assembled into an actual looping GIF; renaming the extension does not animate it. No sprite-sheet assembly was needed for the supplied GIFs.
 
 ## Verify
 

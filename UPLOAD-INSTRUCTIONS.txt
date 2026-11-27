@@ -1,35 +1,36 @@
-LINGKOD PRESENTER V2 - MANUAL UPLOAD
-Prepared November 26, 2026
+LINGKOD PRESENTER V2 - WITH ALL NINE GIFS
+Prepared November 27, 2026
 
+MANUAL GITHUB UPLOAD
 1. Extract this ZIP into a folder.
-2. On github.com/Kimsierraa/lingkod-presenterv2, choose Add file > Upload files.
-3. Drag the extracted contents into the repository root, including the assets
-   folder and .nojekyll. Keep the folder structure. Do not upload the ZIP itself.
-4. Commit to a new branch to review, or to your publishing branch when ready.
-5. Wait for the GitHub Pages update, then reload the app.
+2. In github.com/Kimsierraa/lingkod-presenterv2, choose Add file > Upload files.
+3. Select ALL extracted files and upload them to the repository ROOT, where
+   index.html is. Replace matching files. All GIFs and previews are at the
+   top level; there are no folders to recreate. Do not upload the ZIP itself.
+4. Commit the upload and wait for GitHub Pages to finish updating.
+5. Open the app, press Ctrl+Shift+R, then open Appearance (gear icon).
 
-AVAILABLE CHANGES
-- Categorized background previews with name/tag search and live selection.
-- Original Advent event poster, displayed fully without cropping.
-- Separate lyrics and blank-screen selections.
-- Correct relative media paths and updated offline cache.
-- Windows launcher/server and test paths match this repository's root layout.
+WHAT IS INCLUDED
+- All nine supplied GIFs: Advent, Blessed, Breathe, Chalice, Cross, Sky,
+  VioletBlue, Water and Window, renamed and categorized in the app.
+- Static thumbnails and name/tag search.
+- Advent Candles (still), exported from the supplied Advent animation.
+- Original Advent event poster, with its corrected top-level file path.
+- Full app files, existing song library and the updated offline cache.
 
-MISSING MEDIA
-The generated worship GIFs and separate Advent title/blank PNGs were not
-recoverable from the earlier conversation. They are NOT included. Only the
-original event poster was recovered; it is a static JPEG, not a GIF or sheet.
-See BACKGROUND_ASSETS.md for all ten missing filenames. No original GIF
-conversion or optimization could be performed without those files.
+HOW TO USE
+Appearance > Lyrics: select a category and click a background preview.
+Appearance > Blank screen: select Advent Candles (still), the event poster,
+or another background. Press B while presenting to blank/restore lyrics.
+Background choices are remembered on this browser.
 
-VERIFICATION
-All seven automated checks passed, including the supplied 434-song library,
-navigation, imports, setlist round-trips, nested media serving and Pages path
-resolution. Browser checks verified category/tag filtering, live selection
-without changing lyrics, and the uncropped poster/blank-screen preview.
-GIF playback, projector synchronization and a deployed Pages update were
-not fully verified. No changes were uploaded or deployed by this task.
+VERIFIED
+All nine animations, all 81 decoded frames, timing and looping verified.
+Lossless optimization reduced total GIF size by about 153 KB.
+Automated app checks, browser playback, projector sync, verse changes,
+blank/restore, Laptop Mode and all nine GIFs after an offline reload passed.
+See BACKGROUND_ASSETS.md for the inventory and test details.
 
-LOCAL USE
-Install Node.js if necessary and open Launch Lingkod.cmd.
-Optional checks: node --test tests.mjs backgrounds.test.mjs
+The separately generated Advent title/blank PNGs were not in GIFs.zip.
+The included still is derived from the supplied Advent GIF, and the event
+poster is the original attachment. This package has not been deployed.
